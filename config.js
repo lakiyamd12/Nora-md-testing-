@@ -17,7 +17,7 @@ module.exports = {
 
   
     MONGO_URLS: [
-        '', // server 1
+        'mongodb+srv://lakiyamytesting_db_user:qVgAQmpf8difjlMm@cluster0.nlmgphp.mongodb.net/?appName=Cluster0', // server 1
         '', // server 2
         '', // server 3
         '', // server 4
