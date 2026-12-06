@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NORA-MD | Pairing System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: rgba(18, 12, 14, 0.85);
+            --border: rgba(255, 23, 68, 0.25);
+            --neon: #ff1744; /* Highlight Red Neon */
+            --neon-bright: #ff5252;
+            --neon-glow: rgba(255, 23, 68, 0.6);
+            --neon-soft: rgba(255, 23, 68, 0.12);
+            --text: #ffffff;
+            --muted: #a0a0a0;
+            --error: #ff4081;
+            --success: #00e676;
+        }
+
+        body.light-mode {
+            --bg: #f8f9fa;
+            --surface: rgba(255, 255, 255, 0.9);
+            --border: rgba(213, 0, 0, 0.25);
+            --neon: #d50000;
+            --neon-bright: #ff1744;
+            --neon-glow: rgba(213, 0, 0, 0.35);
+            --neon-soft: rgba(213, 0, 0, 0.08);
+            --text: #111111;
+            --muted: #555555;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Animated Background */
+        .bg-animate {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a0508 0%, #030303 100%);
+            overflow: hidden;
+            transition: opacity 0.5s ease;
+        }
+
+        body.light-mode .bg-animate {
+            background: radial-gradient(circle at 50% 50%, #ffe6ea 0%, #f4f4f4 100%);
+        }
+
+        .grid-overlay {
+            position: absolute;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 23, 68, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 23, 68, 0.04) 1px, transparent 1px);
+            background-size: 35px 35px;
+        }
+        
+        .blob {
+            position: absolute;
+            width: 380px; height: 380px;
+            background: var(--neon);
+            filter: blur(110px);
+            border-radius: 50%;
+            opacity: 0.16;
+            animation: move 18s infinite alternate ease-in-out;
+        }
+
+        .blob-2 {
+            position: absolute;
+            right: 0; bottom: 0;
+            width: 300px; height: 300px;
+            background: #ff5252;
+            filter: blur(100px);
+            border-radius: 50%;
+            opacity: 0.12;
+            animation: moveReverse 22s infinite alternate ease-in-out;
+        }
+
+        @keyframes move {
+            from { transform: translate(-15%, -15%); }
+            to { transform: translate(85%, 75%); }
+        }
+
+        @keyframes moveReverse {
+            from { transform: translate(15%, 15%); }
+            to { transform: translate(-75%, -65%); }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            animation: fadeInScale 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.92) translateY(15px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Brand Header */
+        .brand {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.3rem;
+            font-weight: 800;
+            letter-spacing: 7px;
+            text-transform: uppercase;
+            color: var(--neon);
+            text-shadow: 
+                0 0 10px var(--neon-glow),
+                0 0 25px var(--neon-glow),
+                0 0 45px rgba(255, 23, 68, 0.4);
+            animation: flicker 3.5s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 18%, 22%, 25%, 53%, 57%, 100% { 
+                text-shadow: 0 0 10px var(--neon-glow), 0 0 25px var(--neon-glow);
+                opacity: 1;
+            }
+            20%, 24%, 55% { 
+                text-shadow: none; 
+                opacity: 0.82; 
+            }
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--neon-soft);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 12px;
+            letter-spacing: 2px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--neon);
+            animation: pulseDot 1.5s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { transform: scale(0.9); opacity: 0.7; }
+            50% { transform: scale(1.25); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.7; }
+        }
+
+        /* Glass Card */
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 36px 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon), transparent);
+        }
+
+        .card:focus-within {
+            border-color: var(--neon);
+            box-shadow: 0 0 35px rgba(255, 23, 68, 0.22);
+        }
+
+        .label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--neon);
+            margin-bottom: 14px;
+            display: block;
+            letter-spacing: 1.5px;
+        }
+
+        .input-wrapper {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        input[type="tel"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            padding: 16px 18px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        body.light-mode input[type="tel"] {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        input[type="tel"]::placeholder {
+            color: var(--muted);
+            opacity: 0.5;
+        }
+
+        input[type="tel"]:focus {
+            background: var(--neon-soft);
+            border-color: var(--neon);
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.2);
+        }
+
+        /* Highlight Red Button */
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--neon) 0%, #c4001d 100%);
+            color: #ffffff;
+            border: none;
+            padding: 17px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(255, 23, 68, 0.35);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px var(--neon-glow);
+            filter: brightness(1.1);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .loader {
+            width: 20px; height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Result Box */
+        .result {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result.show { 
+            display: block; 
+            animation: slideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .code-display {
+            background: var(--neon-soft);
+            border: 1.5px dashed var(--neon);
+            border-radius: 12px;
+            padding: 22px 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .code-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 8px;
+            color: var(--neon-bright);
+            text-shadow: 0 0 14px var(--neon-glow);
+            user-select: all;
+        }
+
+        .copy-btn {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 6px 14px;
+            background: rgba(255, 23, 68, 0.15);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--neon);
+            color: #ffffff;
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+
+        .instructions {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 15px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .instructions b {
+            color: var(--neon-bright);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 3px;
+            color: var(--muted);
+        }
+
+        .footer span {
+            color: var(--neon);
+            font-weight: 700;
+        }
+
+        /* Top Floating Controls */
+        .floating-controls {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .f-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 15px;
+            border-radius: 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.3s ease;
+        }
+
+        .f-btn:hover {
+            border-color: var(--neon);
+            color: var(--neon);
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.25);
+        }
+
+        @media (max-width: 480px) {
+            .brand h1 { font-size: 1.9rem; letter-spacing: 5px; }
+            .card { padding: 28px 20px; }
+            .code-text { font-size: 1.65rem; letter-spacing: 6px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-animate">
+    <div class="grid-overlay"></div>
+    <div class="blob"></div>
+    <div class="blob-2"></div>
+</div>
+
+<div class="floating-controls">
+    <button class="f-btn" onclick="toggleTheme()">THEME 🌓</button>
+</div>
+
+<div class="container">
+    <div class="brand">
+        <h1>NORA-MD</h1>
+        <div class="status-badge">
+            <span class="pulse-dot"></span> SYSTEM SECURE &amp; ONLINE ⚡
+        </div>
+    </div>
+
+    <div class="card">
+        <label class="label">01. ENTER WHATSAPP NUMBER</label>
+        <div class="input-wrapper">
+            <input type="tel" id="phoneInput" placeholder="947XXXXXXXX" maxlength="15">
+        </div>
+
+        <button class="btn" id="pairBtn" onclick="getPairingCode()">
+            <span id="btnText">GET PAIRING CODE</span>
+        </button>
+
+        <div class="result" id="result"></div>
+    </div>
+
+    <div class="footer">POWERED BY <span>NORA-MD</span> ❤️</div>
+</div>
+
+<script>
+    async function getPairingCode() {
+        const input = document.getElementById('phoneInput');
+        const btn = document.getElementById('pairBtn');
+        const btnText = document.getElementById('btnText');
+        const resultDiv = document.getElementById('result');
+
+        const number = input.value.trim().replace(/[^0-9]/g, '');
+
+        if (number.length < 7) {
+            showError('⚠️ Invalid Number Format! Include country code (e.g., 947XXXXXXXX)');
+            return;
+        }
+
+        btn.disabled = true;
+        btnText.innerHTML = '<div class="loader"></div>';
+        resultDiv.classList.remove('show');
+
+        try {
+            let response = await fetch(`/pair?number=${number}`);
+            let data = await response.json();
+
+            if (data.redirect) {
+                response = await fetch(`${data.redirect}/pair?number=${number}`);
+                data = await response.json();
+            }
+
+            if (data.code) {
+                showCode(data.code);
+            } else {
+                showError(data.error || 'Connection Error! Try again.');
+            }
+        } catch (err) {
+            showError('❌ Server Offline or Unreachable');
+        } finally {
+            btn.disabled = false;
+            btnText.innerHTML = 'GET PAIRING CODE';
+        }
+    }
+
+    function showCode(code) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+            <div class="code-display">
+                <div class="code-text">${code}</div>
+                <div class="copy-btn" id="copyBtn" onclick="copyCode('${code}')">📋 CLICK TO COPY CODE</div>
+            </div>
+            <p class="instructions">
+                WhatsApp Settings &gt; Linked Devices &gt; Link with Phone Number වෙත ගොස් මෙම කේතය ඇතුළත් කරන්න.<br>
+                Connect වූ පසු <b>.menu</b> ලෙස send කරන්න.
+            </p>
+        `;
+        resultDiv.classList.add('show');
+    }
+
+    function showError(msg) {
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `
+            <div style="color: #ff5252; background: rgba(255, 23, 68, 0.1); text-align: center; font-size: 0.78rem; font-family: 'JetBrains Mono', monospace; border: 1px solid #ff1744; padding: 12px; border-radius: 8px;">
+                ${msg}
+            </div>
+        `;
+        resultDiv.classList.add('show');
+    }
+
+    function copyCode(code) {
+        navigator.clipboard.writeText(code);
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = '✅ COPIED SUCCESSFULLY!';
+        btn.style.background = '#00e676';
+        btn.style.color = '#000';
+        btn.style.borderColor = '#00e676';
+        
+        setTimeout(() => {
+            btn.innerText = '📋 CLICK TO COPY CODE';
+            btn.style.background = 'rgba(255, 23, 68, 0.15)';
+            btn.style.color = 'var(--text)';
+            btn.style.borderColor = 'var(--border)';
+        }, 2000);
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+    }
+
+    // Enter key press support
+    document.getElementById('phoneInput').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            getPairingCode();
+        }
+    });
+</script>
+
+</body>
+</html>
